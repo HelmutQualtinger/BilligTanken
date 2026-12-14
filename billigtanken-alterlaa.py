@@ -15,7 +15,7 @@ from billigtanken_lib import (
 )
 
 # ── Konfiguration ─────────────────────────────────────────────────────────────
-TOP_N      = 250
+TOP_N      = 500
 _web_root  = Path(os.environ.get("WEB_ROOT", "."))
 OUTPUT     = _web_root / "alterlaa-tanken.html"
 OUTPUT_NEW = _web_root / "alterlaa-tanken_new.html"
@@ -25,15 +25,25 @@ HOME_LAT  = 48.1517
 HOME_LON  = 16.3119
 HOME_NAME = "Alt-Erlaa Wien"
 
-# 0.10°-Raster über Großraum Wien + NÖ-Umgebung → ~100 Punkte → genug für 250 eindeutige Stationen
+# 0.10°-Raster über Großraum Wien + NÖ-Umgebung → ~100 Punkte → genug für 500 eindeutige Stationen
 LAT_MIN, LAT_MAX = 47.65, 48.50
 LON_MIN, LON_MAX = 15.70, 17.10
 
-QUERY_POINTS = [
+_COARSE_POINTS = [
     (round(lat, 3), round(lon, 3))
     for lat in [47.65 + i * 0.10 for i in range(int((48.50 - 47.65) / 0.10) + 1)]
     for lon in [15.70 + j * 0.14 for j in range(int((17.10 - 15.70) / 0.14) + 1)]
 ]
+
+# Dichtes Raster (0.025°) über das Wiener Stadtgebiet: die API liefert max. 10 Stationen
+# pro Punkt (inkl. Stationen ohne Preis), im Stadtkern reicht das grobe Raster nicht.
+_DENSE_POINTS = [
+    (round(48.12 + i * 0.025, 3), round(16.20 + j * 0.025, 3))
+    for i in range(int((48.28 - 48.12) / 0.025) + 1)
+    for j in range(int((16.45 - 16.20) / 0.025) + 1)
+]
+
+QUERY_POINTS = list(dict.fromkeys(_COARSE_POINTS + _DENSE_POINTS))
 
 # ── Region-spezifische HTML-Strings ───────────────────────────────────────────
 TITLE           = "AlterlaaTanken Wien – Günstigste Tankstellen"
