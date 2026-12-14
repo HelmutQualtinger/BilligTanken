@@ -25,7 +25,7 @@ HOME_LAT  = 47.3983
 HOME_LON  =  9.5824
 HOME_NAME = "Rebstein CH"
 
-QUERY_POINTS = [
+_PLACE_POINTS = [
     # Rheintal Norden
     (47.505, 9.747),   # Bregenz
     (47.474, 9.751),   # Wolfurt
@@ -78,6 +78,16 @@ QUERY_POINTS = [
 
 LAT_MIN, LAT_MAX = 47.02, 47.55
 LON_MIN, LON_MAX =  9.50, 10.25
+
+# Zusätzliches 0.05°-Raster über die ganze Region: die API liefert max. 10 Stationen
+# pro Punkt und nur für die günstigsten davon Preise; die Orts-Punkte allein reichen nicht.
+_GRID_POINTS = [
+    (round(LAT_MIN + i * 0.05, 3), round(LON_MIN + j * 0.05, 3))
+    for i in range(int((LAT_MAX - LAT_MIN) / 0.05) + 1)
+    for j in range(int((LON_MAX - LON_MIN) / 0.05) + 1)
+]
+
+QUERY_POINTS = list(dict.fromkeys(_PLACE_POINTS + _GRID_POINTS))
 
 # ── Region-spezifische HTML-Strings ───────────────────────────────────────────
 TITLE           = "BilligTanken Vorarlberg – E5 Super 95"

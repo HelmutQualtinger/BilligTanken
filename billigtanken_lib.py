@@ -146,10 +146,11 @@ def process(data: list[dict], fuel_type: str,
 
 # ── Daten aufbereiten ─────────────────────────────────────────────────────────
 def _top6_ranks(stations: list[dict]) -> list[int]:
-    """Ranks (1-based) der 6 nächstgelegenen Stationen innerhalb 10 km."""
-    ranked = [(i+1, s) for i, s in enumerate(stations) if (s["home_dist"] or 999) <= 10]
-    ranked.sort(key=lambda x: (x[1]["home_dist"] or 999))
-    return [rank for rank, _ in ranked[:6]]
+    """Ranks (1-based) der 6 günstigsten Stationen innerhalb 10 km."""
+    near = [(i, s) for i, s in enumerate(stations, 1)
+            if s["home_dist"] is not None and s["home_dist"] < 10]
+    near.sort(key=lambda x: (x[1]["price"], x[1]["home_dist"]))
+    return [rank for rank, _ in near[:6]]
 
 def _fuel_json(stations: list[dict], stats: dict) -> dict:
     return {
@@ -731,7 +732,7 @@ def generate_html(
   </div>
   <div id="map"></div>
   <div class="top4-panel">
-    <div class="top4-label">Top 4 &lt;10 km</div>
+    <div class="top4-label">Top 6 &lt;10 km</div>
     <div id="top4-sup" class="top4-grid"></div>
     {_e10_top4}
     <div id="top4-die" class="top4-grid" style="display:none"></div>

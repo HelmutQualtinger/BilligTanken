@@ -73,7 +73,7 @@ After **every** code change:
 
 - **Map tiles**: Use CARTO Voyager (light/colorful) tiles — dark tiles were rejected by user
 - **Price ranking**: All stations tied at the same price get the same medal rank (all 🥇, all 🥈, etc.); distance from reference point is the tiebreaker within each price tier
-- **Top 6 panel**: Shows the 6 cheapest stations among the 20 closest (by home_dist). Ranks in the mini-cards match the main grid card IDs for correct scroll-to behavior.
+- **Top 6 panel**: Shows the 6 cheapest of all stations less than 10 km from the reference point (by home_dist). Ranks in the mini-cards match the main grid card IDs for correct scroll-to behavior.
 - **CSS theme variables**: Place default CSS variables (e.g. `--link-color`) inside `:root, [data-theme="dark"]` — never in a standalone `:root` block that appears after `[data-theme="light"]`, as equal specificity means last declaration wins and will override the light theme values
 - **brand_initial fallback**: Single-character station names duplicate the letter rather than crash
 
