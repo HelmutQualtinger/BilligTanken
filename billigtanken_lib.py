@@ -57,7 +57,7 @@ BRAND_DOMAINS = {
 # ── Daten holen ───────────────────────────────────────────────────────────────
 def fetch_stations(fuel_type: str, query_points: list) -> list[dict]:
     print(f"⛽  Lade Tankstellendaten ({fuel_type}) von E-Control API …")
-    seen_ids: set = set()
+    by_id: dict = {}   # ID → Index in combined
     combined: list[dict] = []
     empty_streak = 0
     for lat, lon in query_points:
@@ -76,9 +76,18 @@ def fetch_stations(fuel_type: str, query_points: list) -> list[dict]:
                 resp = requests.get(url, headers=HEADERS, timeout=15)
                 resp.raise_for_status()
                 batch = resp.json()
-            new = [s for s in batch if s.get("id") not in seen_ids]
-            seen_ids.update(s["id"] for s in new if s.get("id"))
-            combined.extend(new)
+            new = []
+            for station in batch:
+                idx = by_id.get(station.get("id"))
+                if idx is None:
+                    if station.get("id"):
+                        by_id[station["id"]] = len(combined)
+                    combined.append(station)
+                    new.append(station)
+                # Preise kommen nur für die günstigsten je Abfragepunkt mit:
+                # spätere Antwort mit Preis ersetzt eine frühere ohne.
+                elif station.get("prices") and not combined[idx].get("prices"):
+                    combined[idx] = station
             print(f"   ({lat:.3f}, {lon:.3f}) → {len(batch)} Stationen, {len(new)} neu")
             empty_streak = empty_streak + 1 if not batch else 0
             if empty_streak >= 5:
